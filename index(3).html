@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¡Rompe la piñata! V2</title>
+<style>
+:root{--bg:#10182b;--panel:#1c2944;--gold:#ffd166;--pink:#ff5d9e;--cyan:#58d9e8;--text:#f7f8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#26385d,#0d1425 70%);color:var(--text);font-family:system-ui,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(135deg,#ffbd4a,#ff7b54);color:#24172a;font-weight:800;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#334665;color:white}.pink{background:linear-gradient(135deg,#ff77ae,#b56bff);color:white}.green{background:linear-gradient(135deg,#60e6a8,#2ab7a0)}.wrap{max-width:1000px;margin:auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.brand{font-size:clamp(22px,5vw,34px);font-weight:1000;color:var(--gold);text-shadow:0 3px #7d3a37}.panel{background:#1b2944eF;border:1px solid #ffffff20;border-radius:18px;padding:16px;box-shadow:0 12px 30px #0005;margin:12px 0}.hidden{display:none!important}.menuGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}.menuGrid button{min-height:58px}.stats{display:flex;gap:10px;flex-wrap:wrap}.pill{background:#0c1528;padding:9px 13px;border-radius:999px;font-weight:800}.arena{min-height:390px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:linear-gradient(#293b61,#18243e);border-radius:20px;border:2px solid #ffffff22}.arena.festival{background:linear-gradient(180deg,#f56c72,#f7bd55 55%,#269b75)}.piñata{font-size:clamp(100px,25vw,190px);filter:drop-shadow(0 12px 8px #0007);user-select:none;transition:transform .1s}.piñata.hit{transform:rotate(9deg) scale(.94)}.sombrero{position:absolute;top:18%;font-size:60px;transform:translateY(-40px)}.hud{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}.hitbtn{font-size:20px;padding:16px 34px;min-width:190px}.center{text-align:center}.muted{color:#bac7df}.bar{height:14px;background:#0a1222;border-radius:99px;overflow:hidden;margin:8px 0}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#ff5d9e,#ffd166);width:100%;transition:width .2s}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tabs{display:flex;gap:8px;flex-wrap:wrap}.item{background:#101b30;border:1px solid #ffffff18;border-radius:14px;padding:12px;margin:8px 0}.item small{color:#bac7df}.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#07101f;border:1px solid #ffd166;padding:13px 18px;border-radius:14px;z-index:10;box-shadow:0 8px 30px #0009;text-align:center;max-width:90vw}.overlay{position:fixed;inset:0;background:#050a14d9;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}.modal{max-width:500px;width:100%;background:#1c2944;border:1px solid #ffffff33;border-radius:20px;padding:20px;text-align:center}.taco{position:absolute;font-size:35px;cursor:pointer;animation:fall 4s linear forwards}@keyframes fall{from{top:-50px}to{top:105%}}.confetti{font-size:26px;animation:pop .7s infinite alternate}@keyframes pop{to{transform:translateY(-8px) rotate(10deg)}}.frame{display:inline-block;border:4px solid var(--gold);border-radius:18px;padding:7px}.footer{font-size:12px;color:#9eacc7;text-align:center;margin:20px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">🪅 ¡ROMPE LA PIÑATA! V2</div><div class="stats"><span class="pill">🪙 <b id="coins">0</b></span><span class="pill">🌮 <b id="tacos">0</b></span><span class="pill">⭐ Nivel <b id="level">1</b></span></div></header>
+<section id="home" class="panel">
+ <h2>¡Bienvenido!</h2><p class="muted">Golpea, consigue premios, mejora tus bates y sube de rango.</p>
+ <div class="menuGrid"><button onclick="startGame()">🎮 JUGAR</button><button class="secondary" onclick="show('profile')">👤 PERFIL</button><button class="secondary" onclick="show('settings')">⚙️ CONFIGURACIÓN</button><button class="secondary" onclick="show('records')">🏆 RÉCORDS</button><button class="secondary" onclick="show('achievements')">🎖️ LOGROS</button><button class="secondary" onclick="show('shop')">🛒 TIENDA</button><button class="secondary" onclick="show('missions')">📅 MISIONES</button><button class="secondary" onclick="show('daily')">🔥 RACHA</button></div>
+ <p class="muted">Modo local: tu progreso se guarda en este dispositivo.</p>
+</section>
+<section id="game" class="hidden">
+ <div class="hud"><span class="pill">🪙 <b id="gameCoins">0</b></span><span class="pill">❤️ Resistencia: <b id="hpText">100/100</b></span><span class="pill">🪵 Bate: <b id="batName">Madera</b></span><span class="pill">⏱️ Evento: <b id="eventStatus">próximamente</b></span></div>
+ <div class="arena" id="arena"><div class="center"><div id="hat" class="sombrero hidden">🤠</div><div id="pinata" class="piñata">🪅</div><div class="bar"><i id="hpBar"></i></div><b id="hpLabel">100 de resistencia</b></div></div>
+ <div class="panel center"><button class="hitbtn" id="hitButton" onclick="hit()">¡GOLPEAR! 🏏</button><div class="row" style="margin-top:12px"><button class="secondary" onclick="show('shop')">🛒 Tienda</button><button class="secondary" onclick="show('inventory')">🎒 Inventario</button><button class="secondary" onclick="show('settings')">🎵 Música</button><button class="secondary" onclick="show('home')">🏠 Menú</button></div></div>
+</section>
+<section id="profile" class="panel hidden"><div class="row"><h2>👤 Perfil</h2><button class="secondary" onclick="show('home')">Volver</button></div><div class="center"><div class="frame"><div style="font-size:60px" id="avatar">😎</div></div><h2 id="username">Jugador</h2><p id="rank">🥉 Novato</p><p>Piñatas: <b id="statPinatas">0</b> · Golpes: <b id="statHits">0</b> · Monedas generadas: <b id="statEarned">0</b></p><input id="nameInput" placeholder="Tu nombre"><button onclick="saveName()">Guardar nombre</button></div></section>
+<section id="shop" class="panel hidden"><div class="row"><h2>🛒 Tienda</h2><button class="secondary" onclick="back()">Volver</button></div><div class="tabs"><button onclick="shopTab='bats';renderShop()">🏏 BATES</button><button class="pink" onclick="shopTab='frames';renderShop()">🖼️ MARCOS</button><button class="green" onclick="shopTab='mex';renderShop()">🌮 TIENDA MEXICANA</button></div><div id="shopItems"></div></section>
+<section id="inventory" class="panel hidden"><div class="row"><h2>🎒 Inventario</h2><button class="secondary" onclick="back()">Volver</button></div><p id="inventoryText"></p></section>
+<section id="settings" class="panel hidden"><div class="row"><h2>⚙️ Configuración y música</h2><button class="secondary" onclick="back()">Volver</button></div><label><input type="checkbox" id="musicOn" checked onchange="toggleMusic()"> Música activada</label><p><button class="secondary" onclick="togglePlay()">▶ / ⏸ Reproducir o pausar</button> <button class="secondary" onclick="restoreMusic()">Restaurar música original</button></p><label>Volumen <input id="volume" type="range" min="0" max="1" step=".05" value=".5" onchange="setVolume()"></label><p>Elige un archivo de audio de tu dispositivo:</p><input type="file" accept="audio/*" id="audioFile"><p class="muted">La música elegida es local; el navegador puede pedirte seleccionarla de nuevo al volver a entrar.</p></section>
+<section id="records" class="panel hidden"><div class="row"><h2>🏆 Récords</h2><button class="secondary" onclick="back()">Volver</button></div><p class="muted">Estos son tus récords en este dispositivo. El ranking mundial se activará al conectar una base de datos compartida.</p><div id="recordList"></div></section>
+<section id="achievements" class="panel hidden"><div class="row"><h2>🎖️ Logros y rangos</h2><button class="secondary" onclick="back()">Volver</button></div><div id="achievementList"></div></section>
+<section id="missions" class="panel hidden"><div class="row"><h2>📅 Misiones diarias</h2><button class="secondary" onclick="back()">Volver</button></div><div id="missionList"></div></section>
+<section id="daily" class="panel hidden"><div class="row"><h2>🔥 Racha diaria</h2><button class="secondary" onclick="back()">Volver</button></div><p>La racha se actualizará cuando entres en días distintos. Tu mejor racha se muestra también en tus récords locales.</p><h2 id="streakCount">0 días</h2><p class="muted">El diseño de reglas especiales de racha queda preparado para ajustarlo según tu idea.</p></section>
+<div class="footer">Versión de prueba local · Los récords globales y cuentas seguras requieren servidor.</div>
+</div>
+<div id="modal" class="overlay hidden"><div class="modal"><h2 id="modalTitle">¡Premio!</h2><p id="modalText"></p><div id="modalExtra" class="confetti">🎉🌟🎊</div><button onclick="closeModal()">Continuar</button></div></div>
+<div id="toast" class="toast hidden"></div>
+<audio id="music" loop></audio>
+<script>
+const defaults={coins:0,tacos:0,hits:0,pinatas:0,earned:0,bat:0,owned:[0],frames:[],frame:'básico',name:'Jugador',streak:0,bestStreak:0,lastDay:'',ach:[],boost:null,missionDate:'',mission:{pin:0,hits:0,roulette:0},rouletteWins:0};
+let S={...defaults,...JSON.parse(localStorage.getItem('pinataV2')||'{}')};let current='home',shopTab='bats',hp=100,maxHp=100,boosts=[],eventTimer=300,festival=false,hitLock=false,customAudio=null;
+const bats=[['Madera',0,1,'🪵'],['Piedra',100,3,'🪨'],['Hierro',300,6,'⚙️'],['Oro',500,10,'🥇'],['Diamante',700,20,'💎'],['Rubí',1500,30,'♦️']];
+const frames=[['Básico',0,'⚪'],['Estrella',10,'⭐'],['Corazón',10,'❤️'],['Gamer',10,'🎮'],['Dorado',10,'🥇'],['Diamante',10,'💎'],['Fuego',10,'🔥'],['Real',10,'👑']];
+function save(){localStorage.setItem('pinataV2',JSON.stringify(S));updateHUD()}
+function show(id){document.querySelectorAll('#home,#game,#profile,#shop,#inventory,#settings,#records,#achievements,#missions,#daily').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');current=id;if(id==='profile')renderProfile();if(id==='shop')renderShop();if(id==='records')renderRecords();if(id==='achievements')renderAchievements();if(id==='missions')renderMissions();if(id==='inventory')document.getElementById('inventoryText').textContent='Bate equipado: '+bats[S.bat][0]+' · Marcos: '+(S.frames.join(', ')||'ninguno');if(id==='daily')document.getElementById('streakCount').textContent=S.streak+' días'}
+function back(){show('game')}
+function updateHUD(){['coins','gameCoins'].forEach(id=>{let e=document.getElementById(id);if(e)e.textContent=S.coins});document.getElementById('tacos').textContent=S.tacos;document.getElementById('level').textContent=1+Math.floor(S.earned/500);document.getElementById('batName').textContent=bats[S.bat][0];document.getElementById('statPinatas').textContent=S.pinatas;document.getElementById('statHits').textContent=S.hits;document.getElementById('statEarned').textContent=S.earned}
+function startGame(){show('game');updateHP();checkDaily();if(!customAudio)startDefaultMusic();toast('¡A romper piñatas!')}
+function updateHP(){document.getElementById('hpText').textContent=hp+'/'+maxHp;document.getElementById('hpLabel').textContent=hp+' de resistencia';document.getElementById('hpBar').style.width=(hp/maxHp*100)+'%'}
+function damage(){let d=bats[S.bat][2];let mult=boosts.reduce((a,b)=>a*b.mult,1);return Math.round(d*mult)}
+function hit(){if(current!=='game'||hitLock)return;hitLock=true;setTimeout(()=>hitLock=false,250);S.hits++;S.mission.hits++;hp-=damage();let p=document.getElementById('pinata');p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),120);updateHP();if(hp<=0)win();save();checkAchievements()}
+function win(){S.pinatas++;S.mission.pin++;let prize=Math.random();let msg='';if(prize<.4){S.coins+=roulette([10,30,100,300,1000],[40,30,20,9,1]);msg='¡Monedas ganadas!'}else if(prize<.7){msg='🍬 ¡Dulces sorpresa!'}else if(prize<.9){let c=roulette([10,30,100,300,1000],[40,30,20,9,1]);S.coins+=c;msg='🪙 '+c+' monedas'}else{boosts.push({mult:3,until:Date.now()+60000});msg='✨ ¡Daño x3 por 1 minuto!'}S.earned=S.coins;save();document.getElementById('modalTitle').textContent='¡PIÑATA ROTA!';document.getElementById('modalText').textContent=msg+' · Piñatas rotas: '+S.pinatas;document.getElementById('modalExtra').textContent='🎉🪅🎊';document.getElementById('modal').classList.remove('hidden');checkAchievements()}
+function closeModal(){document.getElementById('modal').classList.add('hidden');hp=100;maxHp=100;updateHP();checkEvent()}
+function roulette(values,weights){let n=Math.random()*100;for(let i=0;i<weights.length;i++){n-=weights[i];if(n<0)return values[i]}return values[0]}
+function renderShop(){let el=document.getElementById('shopItems');el.innerHTML='';let list=shopTab==='bats'?bats:shopTab==='frames'?frames:[];if(shopTab==='mex'){el.innerHTML='<h3>🌮 Accesorios mexicanos</h3><p>Usa taco-monedas para desbloquear artículos exclusivos.</p>';[['Sombrero mini',20,'🤠'],['Papel picado',35,'🎊'],['Piñata cactus',50,'🌵']].forEach(([n,c,ic],i)=>addItem(el,ic+' '+n,'Precio: '+c+' taco-monedas',()=>{if(S.tacos>=c){S.tacos-=c;toast('¡Compraste '+n+'!');save()}else toast('No tienes suficientes taco-monedas')}));return}
+list.forEach((x,i)=>{let [n,c,v,ic]=x;let owned=shopTab==='bats'?S.owned.includes(i):S.frames.includes(n)||i===0;addItem(el,ic+' '+n,'Precio: '+c+(shopTab==='bats'?' monedas':' monedas')+(shopTab==='bats'?' · Daño: '+v:''),()=>{if(owned){if(shopTab==='bats'){S.bat=i;toast('Bate equipado: '+n)}else{S.frame=n;toast('Marco equipado: '+n)}}else if(S.coins>=c){S.coins-=c;if(shopTab==='bats')S.owned.push(i);else S.frames.push(n);toast('¡Compraste '+n+'!')}else toast('No tienes suficientes monedas');save();renderShop()})})}
+function addItem(el,title,desc,fn){let d=document.createElement('div');d.className='item row';let a=document.createElement('div');a.innerHTML='<b>'+title+'</b><br><small>'+desc+'</small>';let b=document.createElement('button');b.textContent='Comprar / Equipar';b.onclick=fn;d.append(a,b);el.append(d)}
+function renderProfile(){document.getElementById('username').textContent=S.name;document.getElementById('nameInput').value=S.name;document.getElementById('rank').textContent=getRank();document.getElementById('avatar').textContent='😎';document.getElementById('statPinatas').textContent=S.pinatas;document.getElementById('statHits').textContent=S.hits;document.getElementById('statEarned').textContent=S.earned}
+function saveName(){S.name=document.getElementById('nameInput').value.trim()||'Jugador';save();renderProfile()}
+function getRank(){let n=S.ach.length;if(n>=75)return'👑 Rey de las Piñatas';if(n>=50)return'💎 Élite';if(n>=35)return'🥇 Maestro';if(n>=20)return'🏅 Experto';if(n>=10)return'⚔️ Luchador';if(n>=5)return'🥈 Aprendiz';return'🥉 Novato'}
+const goals=[['Primer golpe',()=>S.hits>=1,'Da tu primer golpe'],['Primera piñata',()=>S.pinatas>=1,'Rompe una piñata'],['Ahorrista',()=>S.earned>=100,'Genera 100 monedas'],['Coleccionista',()=>S.owned.length>=2,'Compra un bate'],['Cinco piñatas',()=>S.pinatas>=5,'Rompe 5 piñatas'],['Centenar de golpes',()=>S.hits>=100,'Da 100 golpes'],['Gran ahorro',()=>S.earned>=500,'Genera 500 monedas'],['Cazador',()=>S.pinatas>=15,'Rompe 15 piñatas'],['Mil golpes',()=>S.hits>=500,'Da 500 golpes'],['Veterano',()=>S.pinatas>=30,'Rompe 30 piñatas'],['Leyenda',()=>S.pinatas>=75,'Rompe 75 piñatas'],['Maestro del bate',()=>S.owned.length>=5,'Compra 5 bates']];
+function checkAchievements(){goals.forEach((g,i)=>{if(g[1]()&&!S.ach.includes(i)){S.ach.push(i);toast('🎖️ Logro desbloqueado: '+g[0]);save()}})}
+function renderAchievements(){let el=document.getElementById('achievementList');el.innerHTML='<h3>Rango actual: '+getRank()+'</h3>';goals.forEach((g,i)=>{let d=document.createElement('div');d.className='item';d.innerHTML=(S.ach.includes(i)?'✅ ':'🔒 ')+'<b>'+g[0]+'</b><br><small>'+g[2]+'</small>';el.append(d)})}
+function renderRecords(){document.getElementById('recordList').innerHTML='<div class="item">🪅 Piñatas rotas: <b>'+S.pinatas+'</b></div><div class="item">🪙 Monedas generadas: <b>'+S.earned+'</b></div><div class="item">🏏 Golpes realizados: <b>'+S.hits+'</b></div><div class="item">🔥 Mejor racha: <b>'+S.bestStreak+' días</b></div>'}
+function checkDaily(){let day=new Date().toISOString().slice(0,10);if(S.lastDay!==day){let y=new Date(Date.now()-86400000).toISOString().slice(0,10);S.streak=S.lastDay===y?S.streak+1:1;S.bestStreak=Math.max(S.bestStreak,S.streak);S.lastDay=day;save()}}
+function renderMissions(){let el=document.getElementById('missionList');el.innerHTML='<div class="item">🪅 Rompe 5 piñatas: '+Math.min(S.mission.pin,5)+'/5 · Premio: 100 monedas</div><div class="item">🏏 Da 100 golpes: '+Math.min(S.mission.hits,100)+'/100 · Premio: 150 monedas</div><div class="item">🎡 Gana 2 premios de ruleta: '+S.mission.roulette+'/2 · Premio: 250 monedas</div><button onclick="claimMissions()">Reclamar premios completados</button>'}
+function claimMissions(){let c=0;if(S.mission.pin>=5){c+=100;S.mission.pin=0}if(S.mission.hits>=100){c+=150;S.mission.hits=0}if(S.mission.roulette>=2){c+=250;S.mission.roulette=0}S.coins+=c;S.earned+=c;save();renderMissions();toast(c?'¡Reclamaste '+c+' monedas!':'Aún faltan misiones')}
+// Música original generada con Web Audio: ritmo alegre de cumbia con aire ranchero.
+// No utiliza una grabación ni melodía comercial protegida.
+let musicCtx=null,musicTimer=null,musicStep=0,musicGain=null,musicPlaying=false;
+const melody=[659,784,880,784,659,587,659,784,587,659,784,988,880,784,659,587];
+const bass=[110,110,146.83,146.83,130.81,130.81,164.81,164.81];
+function startDefaultMusic(){
+ if(!document.getElementById('musicOn').checked||musicPlaying)return;
+ try{
+  musicCtx=musicCtx||new (window.AudioContext||window.webkitAudioContext)();
+  musicCtx.resume();
+  if(!musicGain){musicGain=musicCtx.createGain();musicGain.gain.value=+document.getElementById('volume').value;musicGain.connect(musicCtx.destination)}
+  musicPlaying=true;
+  musicTimer=setInterval(()=>{
+   if(!musicPlaying||!musicCtx)return;
+   const t=musicCtx.currentTime,step=musicStep++%16;
+   const note=melody[step],low=bass[Math.floor(step/2)%8];
+   playTone(note,t,.19,'triangle',.12);
+   if(step%2===0)playTone(low,t,.25,'sawtooth',.10);
+   if(step%4===0)playTone(low*2,t,.07,'sine',.035);
+   // Percusión suave: golpes cortos que dan sensación de cumbia.
+   if(step%2===0)playNoise(t,.035,.035);
+  },250);
+ }catch(e){toast('Tu navegador no pudo iniciar la música. Toca reproducir otra vez.')}
+}
+function playTone(freq,time,duration,wave,volume){
+ const o=musicCtx.createOscillator(),g=musicCtx.createGain();
+ o.type=wave;o.frequency.setValueAtTime(freq,time);
+ g.gain.setValueAtTime(.0001,time);g.gain.exponentialRampToValueAtTime(volume,time+.015);g.gain.exponentialRampToValueAtTime(.0001,time+duration);
+ o.connect(g);g.connect(musicGain);o.start(time);o.stop(time+duration+.02);
+}
+function playNoise(time,duration,volume){
+ const n=musicCtx.createBufferSource(),buf=musicCtx.createBuffer(1,Math.floor(musicCtx.sampleRate*duration),musicCtx.sampleRate),data=buf.getChannelData(0);
+ for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);
+ n.buffer=buf;const g=musicCtx.createGain();g.gain.value=volume;n.connect(g);g.connect(musicGain);n.start(time);
+}
+function stopDefaultMusic(){musicPlaying=false;if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+function toggleMusic(){if(document.getElementById('musicOn').checked){if(customAudio){document.getElementById('music').play().catch(()=>{})}else startDefaultMusic()}else{stopDefaultMusic();document.getElementById('music').pause()}}
+function togglePlay(){let a=document.getElementById('music');if(customAudio){if(a.paused)a.play().catch(()=>{});else a.pause()}else if(musicPlaying)stopDefaultMusic();else startDefaultMusic()}
+function restoreMusic(){let a=document.getElementById('music');a.pause();a.removeAttribute('src');a.load();customAudio=null;stopDefaultMusic();musicStep=0;startDefaultMusic();toast('🎵 Música mexicana original restaurada')}
+function setVolume(){let v=+document.getElementById('volume').value;document.getElementById('music').volume=v;if(musicGain)musicGain.gain.setTargetAtTime(v,musicCtx.currentTime,.04)}
+document.getElementById('audioFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;if(confirm('¿Estás seguro de poner esta música y reemplazar la del juego?')){stopDefaultMusic();let a=document.getElementById('music');a.src=URL.createObjectURL(f);a.volume=+document.getElementById('volume').value;a.play().catch(()=>{});customAudio=f}else e.target.value=''});
+function toast(t){let e=document.getElementById('toast');e.textContent=t;e.classList.remove('hidden');setTimeout(()=>e.classList.add('hidden'),2400)}
+function checkEvent(){if(festival)return;festival=true;let arena=document.getElementById('arena');arena.classList.add('festival');document.getElementById('hat').classList.remove('hidden');document.getElementById('eventStatus').textContent='🇲🇽 ¡Fiesta!';toast('🇲🇽 ¡FIESTA MEXICANA! ¡Lluvia de tacos!');let end=Date.now()+300000;let rain=setInterval(()=>{if(Date.now()>end){clearInterval(rain);festival=false;arena.classList.remove('festival');document.getElementById('hat').classList.add('hidden');document.getElementById('eventStatus').textContent='próximamente';document.querySelectorAll('.taco').forEach(x=>x.remove());if(!customAudio&&document.getElementById('musicOn').checked)startDefaultMusic();return}let t=document.createElement('div');t.className='taco';t.textContent='🌮';t.style.left=Math.random()*90+'%';arena.append(t);t.onclick=()=>{S.tacos+=1;save();t.remove();toast('+1 taco-moneda 🌮')};setTimeout(()=>t.remove(),4000)},700)}
+setInterval(()=>{eventTimer--;if(eventTimer<=0){eventTimer=300;checkEvent()}},1000);
+setInterval(()=>{boosts=boosts.filter(b=>b.until>Date.now())},1000);
+updateHUD();show('home');
+</script>
+</body></html>
